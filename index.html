@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geflügeltrans Stempeluhr</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header mit powered by Logo */
+        .header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-align: center;
+        }
+
+        /* Master Button oben links */
+        .master-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .header .powered-by {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .header img {
+            width: 80px;
+            height: auto;
+        }
+
+        /* Hauptbereich mit Logo und Uhr */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+
+        .logo-main {
+            max-width: 200px;
+            height: auto;
+            margin-top: 0;
+        }
+
+        #clock-container {
+            text-align: center;
+            border: 5px solid #003399;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        #clock {
+            font-size: 180px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        #date {
+            font-size: 24px;
+            margin-top: 10px;
+            color: #555;
+        }
+
+        /* Mitarbeiter Buttons */
+        .buttons {
+            margin: 40px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            max-width: 1200px;
+            padding: 0 20px;
+        }
+
+        .buttons button {
+            padding: 15px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #0078d7;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            min-width: 150px;
+        }
+
+        .buttons button:hover {
+            background-color: #005fa3;
+        }
+
+        .buttons button.springer {
+            background-color: #9c27b0;
+        }
+
+        .buttons button.springer:hover {
+            background-color: #7b1fa2;
+        }
+
+        .buttons button.master {
+            background-color: #d70000;
+        }
+
+        .buttons button.master:hover {
+            background-color: #a30000;
+        }
+
+        /* Modal Dialog */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #003399;
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-buttons button {
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-start {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background-color: #218838;
+        }
+
+        .btn-end {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-end:hover {
+            background-color: #c82333;
+        }
+
+        .btn-overview {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-overview:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #545b62;
+        }
+
+        /* Übersicht Styling */
+        .overview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .overview-table th,
+        .overview-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .overview-table th {
+            background-color: #003399;
+            color: white;
+        }
+
+        .overview-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .overview-table tr.manual-entry {
+            background-color: #fff9c4 !important;
+        }
+
+        .overview-table tr.employee-manual-entry {
+            background-color: #ffcdd2 !important;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .navigation-buttons button {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .code-input {
+            padding: 10px;
+            font-size: 16px;
+            width: 200px;
+            margin: 20px 0;
+            border: 2px solid #003399;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-export {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-export:hover {
+            background-color: #218838;
+        }
+
+        /* Responsive Design für Tablets */
+        @media (max-width: 1024px) {
+            #clock {
+                font-size: 120px;
+            }
+
+            #date {
+                font-size: 20px;
+            }
+
+            .logo-main {
+                max-width: 150px;
+            }
+
+            .buttons button {
+                padding: 12px 30px;
+                font-size: 14px;
+                min-width: 120px;
+            }
+
+            .modal-content {
+                width: 85%;
+                padding: 20px;
+            }
+
+            .overview-table {
+                font-size: 12px;
+            }
+
+            .overview-table th,
+            .overview-table td {
+                padding: 6px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #clock {
+                font-size: 80px;
+            }
+
+            #date {
+                font-size: 16px;
+            }
+
+            #clock-container {
+                padding: 20px;
+                border-width: 3px;
+            }
+
+            .logo-main {
+                max-width: 120px;
+            }
+
+            .header img {
+                width: 60px;
+            }
+
+            .buttons {
+                gap: 10px;
+            }
+
+            .buttons button {
+                padding: 10px 20px;
+                font-size: 13px;
+                min-width: 100px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+
+            .overview-table {
+                font-size: 11px;
+            }
+
+            .overview-table th,
+            .overview-table td {
+                padding: 4px;
+            }
+
+            .navigation-buttons button {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Master Button oben links -->
+    <div class="master-container">
+        <button class="master" style="padding: 15px 40px; font-size: 16px; border: none; border-radius: 6px; background-color: #d70000; color: white; cursor: pointer; transition: background 0.3s; min-width: 150px;" onclick="openMasterView()" onmouseover="this.style.backgroundColor='#a30000'" onmouseout="this.style.backgroundColor='#d70000'">🔐 MASTER</button>
+    </div>
+
+    <!-- Powered by Logo rechts oben -->
+    <div class="header">
+        <div class="powered-by">powered by</div>
+        <img src="Logo_final.png" alt="Aerne Logo">
+    </div>
+
+    <!-- Hauptbereich mit Geflügeltrans Logo und Uhr -->
+    <div class="main-container">
+        <div style="text-align: center;">
+            <img src="geflügeltrans_farbig (2019_03_02 15_45_26 UTC).jpg" alt="Geflügeltrans Logo" class="logo-main" style="display: block; margin: 0 auto 20px auto;">
+            <div id="clock-container">
+                <div id="clock"></div>
+                <div id="date"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MITARBEITER BUTTONS - NAMEN HIER ANPASSEN   -->
+    <!-- ============================================ -->
+    <div class="buttons">
+        <button onclick="openEmployeeDialog(1, 'Christian Aerne')">Christian Aerne</button>
+        <button onclick="openEmployeeDialog(2, 'Mitarbeiter 2')">Mitarbeiter 2</button>
+        <button onclick="openEmployeeDialog(3, 'Mitarbeiter 3')">Mitarbeiter 3</button>
+        <button onclick="openEmployeeDialog(4, 'Mitarbeiter 4')">Mitarbeiter 4</button>
+        <button onclick="openEmployeeDialog(5, 'Mitarbeiter 5')">Mitarbeiter 5</button>
+        <button onclick="openEmployeeDialog(6, 'Mitarbeiter 6')">Mitarbeiter 6</button>
+        <button onclick="openEmployeeDialog(7, 'Mitarbeiter 7')">Mitarbeiter 7</button>
+        <button onclick="openEmployeeDialog(8, 'Mitarbeiter 8')">Mitarbeiter 8</button>
+        <button onclick="openEmployeeDialog(9, 'Mitarbeiter 9')">Mitarbeiter 9</button>
+        <button onclick="openEmployeeDialog(10, 'Mitarbeiter 10')">Mitarbeiter 10</button>
+        <button class="springer" onclick="openEmployeeDialog(11, 'Springer 1')">Springer 1</button>
+        <button class="springer" onclick="openEmployeeDialog(12, 'Springer 2')">Springer 2</button>
+        <button class="springer" onclick="openEmployeeDialog(13, 'Springer 3')">Springer 3</button>
+        <button class="springer" onclick="openEmployeeDialog(14, 'Springer 4')">Springer 4</button>
+        <button class="springer" onclick="openEmployeeDialog(15, 'Springer 5')">Springer 5</button>
+    </div>
+    <!-- ============================================ -->
+
+    <!-- Modal für Mitarbeiter Aktionen -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Bist du wirklich...?</h2>
+            <div class="modal-buttons">
+                <button class="btn-start" onclick="stampTime('start')">Arbeitsbeginn</button>
+                <button class="btn-end" onclick="stampTime('end')">Arbeitsende</button>
+                <button class="btn-overview" onclick="showOverviewPrompt()">Übersicht</button>
+                <button class="btn-overview" onclick="openEmployeeManualEntry()" style="background-color: #ff9800;">➕ Nachtrag</button>
+                <button class="btn-cancel" onclick="closeModal()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für Code-Eingabe (Übersicht) -->
+    <div id="codeModal" class="modal">
+        <div class="modal-content">
+            <h2>Code eingeben</h2>
+            <input type="text" id="codeInput" class="code-input" placeholder="Code eingeben" maxlength="10">
+            <div id="codeMessage"></div>
+            <div class="modal-buttons">
+                <button class="btn-overview" onclick="verifyCode()">Bestätigen</button>
+                <button class="btn-cancel" onclick="closeCodeModal()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für Master-Passwort -->
+    <div id="masterModal" class="modal">
+        <div class="modal-content">
+            <h2>Master-Passwort</h2>
+            <input type="password" id="masterPassword" class="code-input" placeholder="Passwort eingeben">
+            <div id="masterMessage"></div>
+            <div class="modal-buttons">
+                <button class="btn-overview" onclick="verifyMasterPassword()">Anmelden</button>
+                <button class="btn-cancel" onclick="closeMasterModal()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für Übersicht -->
+    <div id="overviewModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <h2 id="overviewTitle">Arbeitszeit-Übersicht</h2>
+            <div id="overviewContent"></div>
+            <div class="navigation-buttons" id="navigationButtons" style="display: none;">
+                <button onclick="previousEmployee()">← Zurück</button>
+                <button onclick="nextEmployee()">Weiter →</button>
+            </div>
+            <div id="exportButtonContainer" style="margin-top: 15px; display: none;">
+                <button class="btn-export" onclick="exportToExcel()">📊 Excel Export</button>
+                <button class="btn-export" onclick="openManualEntryModal()" style="background-color: #007bff; margin-left: 10px;">➕ Nachtrag</button>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn-cancel" onclick="closeOverviewModal()">Schliessen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für Mitarbeiter-Nachträge (hellrot) -->
+    <div id="employeeManualEntryModal" class="modal">
+        <div class="modal-content">
+            <h2>Zeiterfassung Nachtragen</h2>
+            <p style="margin-bottom: 20px;"><strong id="employeeManualEntryName"></strong></p>
+            <div style="text-align: left; margin: 20px 0;">
+                <label style="display: block; margin-bottom: 5px;">Beginn Datum:</label>
+                <input type="date" id="empManualStartDate" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Beginn (Uhrzeit):</label>
+                <input type="time" id="empManualStartTime" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Ende Datum:</label>
+                <input type="date" id="empManualEndDate" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Ende (Uhrzeit):</label>
+                <input type="time" id="empManualEndTime" class="code-input" style="width: 100%;">
+            </div>
+            <div id="employeeManualEntryMessage"></div>
+            <div class="modal-buttons">
+                <button class="btn-start" onclick="saveEmployeeManualEntry()">Speichern</button>
+                <button class="btn-cancel" onclick="closeEmployeeManualEntryModal()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für manuelle Zeiterfassung (Nachtrag) -->
+    <div id="manualEntryModal" class="modal">
+        <div class="modal-content">
+            <h2>Zeiterfassung Nachtragen</h2>
+            <p style="margin-bottom: 20px;"><strong id="manualEntryEmployee"></strong></p>
+            <div style="text-align: left; margin: 20px 0;">
+                <label style="display: block; margin-bottom: 5px;">Beginn Datum:</label>
+                <input type="date" id="manualStartDate" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Beginn (Uhrzeit):</label>
+                <input type="time" id="manualStartTime" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Ende Datum:</label>
+                <input type="date" id="manualEndDate" class="code-input" style="width: 100%;">
+                
+                <label style="display: block; margin-top: 15px; margin-bottom: 5px;">Ende (Uhrzeit):</label>
+                <input type="time" id="manualEndTime" class="code-input" style="width: 100%;">
+            </div>
+            <div id="manualEntryMessage"></div>
+            <div class="modal-buttons">
+                <button class="btn-start" onclick="saveManualEntry()">Speichern</button>
+                <button class="btn-cancel" onclick="closeManualEntryModal()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // MITARBEITER CODES - HIER ANPASSEN
+        // Einfach die Zahl (ID) und den Code anpassen
+        // ============================================
+        const employeeCodes = {
+            // Festangestellte
+            1: '1111',  // Christian Aerne
+            2: '2222',  // Mitarbeiter 2
+            3: '3333',  // Mitarbeiter 3
+            4: '4444',  // Mitarbeiter 4
+            5: '5555',  // Mitarbeiter 5
+            6: '6666',  // Mitarbeiter 6
+            7: '7777',  // Mitarbeiter 7
+            8: '8888',  // Mitarbeiter 8
+            9: '9999',  // Mitarbeiter 9
+            10: '0000',  // Mitarbeiter 10
+            // Springer
+            11: '1011',  // Springer 1
+            12: '1012',  // Springer 2
+            13: '1013',  // Springer 3
+            14: '1014',  // Springer 4
+            15: '1015'   // Springer 5
+        };
+
+        const employeeNames = {
+            // Festangestellte
+            1: 'Christian Aerne',
+            2: 'Mitarbeiter 2',
+            3: 'Mitarbeiter 3',
+            4: 'Mitarbeiter 4',
+            5: 'Mitarbeiter 5',
+            6: 'Mitarbeiter 6',
+            7: 'Mitarbeiter 7',
+            8: 'Mitarbeiter 8',
+            9: 'Mitarbeiter 9',
+            10: 'Mitarbeiter 10',
+            // Springer
+            11: 'Springer 1',
+            12: 'Springer 2',
+            13: 'Springer 3',
+            14: 'Springer 4',
+            15: 'Springer 5'
+        };
+        // ============================================
+
+        // Master-Passwort
+        const MASTER_PASSWORD = 'admin123'; // HIER ANPASSEN
+
+        let currentEmployeeId = 0;
+        let currentEmployeeName = '';
+        let currentAction = '';
+        let masterMode = false;
+        let masterEmployeeIndex = 0;
+        let masterEmployeeList = [];
+
+        // Uhr aktualisieren
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('de-DE', { hour12: false });
+            const date = now.toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('clock').textContent = time;
+            document.getElementById('date').textContent = date;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Mitarbeiter Dialog öffnen
+        function openEmployeeDialog(employeeId, employeeName) {
+            currentEmployeeId = employeeId;
+            currentEmployeeName = employeeName;
+            document.getElementById('modalTitle').textContent = `Bist du wirklich ${employeeName}?`;
+            document.getElementById('employeeModal').style.display = 'block';
+        }
+
+        // Modal schliessen
+        function closeModal() {
+            document.getElementById('employeeModal').style.display = 'none';
+            // currentEmployeeId NICHT zurücksetzen - wird noch für Code-Überprüfung benötigt!
+            currentAction = '';
+        }
+
+        // Stempelung durchführen
+        function stampTime(action) {
+            currentAction = action;
+            const now = new Date();
+            const timeData = getEmployeeData(currentEmployeeId);
+
+            if (action === 'start') {
+                // Prüfe ob es bereits eine offene Stempelung gibt
+                const openStamp = timeData.stamps.find(s => s.start && !s.end);
+                
+                if (openStamp) {
+                    const startTime = new Date(openStamp.start);
+                    const minutesSinceStart = (now - startTime) / 60000;
+                    
+                    // Wenn weniger als 2 Minuten seit dem letzten Beginn: Überschreiben
+                    if (minutesSinceStart < 2) {
+                        openStamp.start = now.toISOString();
+                        saveEmployeeData(currentEmployeeId, timeData);
+                        alert('✓ Beginn überschrieben!\n\nDu hattest bereits eingestempelt. Die Zeit wurde aktualisiert.');
+                        closeModal();
+                        return;
+                    } else {
+                        // Es gibt eine ältere offene Stempelung - TROTZDEM neuen Begin erlauben
+                        alert('⚠️ FEHLENDE STEMPELUNG!\n\nEs fehlt ein Arbeitsende von:\n' + 
+                              startTime.toLocaleDateString('de-DE') + ' ' + startTime.toLocaleTimeString('de-DE') + 
+                              '\n\n📱 Bitte fehlende Zeit per WhatsApp mitteilen!\n\n✓ Neuer Beginn wird trotzdem erfasst.');
+                        // Alte Stempelung bleibt ohne Ende stehen - Admin löscht in Excel
+                    }
+                }
+                
+                // Neue Stempelung (auch wenn es schon eine offene gibt)
+                timeData.stamps.push({
+                    start: now.toISOString(),
+                    end: null
+                });
+                saveEmployeeData(currentEmployeeId, timeData);
+                alert(`✓ Arbeitsbeginn erfasst:\n${now.toLocaleTimeString('de-DE')}`);
+                
+            } else if (action === 'end') {
+                // Finde die letzte offene Stempelung
+                const openStamp = timeData.stamps.find(s => s.start && !s.end);
+                
+                if (openStamp) {
+                    openStamp.end = now.toISOString();
+                    saveEmployeeData(currentEmployeeId, timeData);
+                    const duration = calculateDuration(openStamp.start, openStamp.end);
+                    alert(`✓ Arbeitsende erfasst:\n${now.toLocaleTimeString('de-DE')}\n\nArbeitszeit: ${formatDuration(duration)}\nBezahlt: ${formatMinutes(duration.paidMinutes)}`);
+                } else {
+                    // Kein offener Begin gefunden - TROTZDEM Ende erlauben
+                    alert('⚠️ FEHLENDER BEGINN!\n\nEs wurde kein Arbeitsbeginn gefunden.\n\n📱 Bitte fehlende Zeit per WhatsApp mitteilen!\n\n✓ Arbeitsende wird trotzdem erfasst.');
+                    // Ende ohne Beginn speichern - Admin löscht in Excel
+                    timeData.stamps.push({
+                        start: null,
+                        end: now.toISOString()
+                    });
+                    saveEmployeeData(currentEmployeeId, timeData);
+                }
+            }
+
+            closeModal();
+        }
+
+        // Übersicht Code-Eingabe anzeigen
+        function showOverviewPrompt() {
+            // Modal schliessen aber employeeId behalten
+            document.getElementById('employeeModal').style.display = 'none';
+            document.getElementById('codeInput').value = '';
+            document.getElementById('codeMessage').innerHTML = '';
+            document.getElementById('codeModal').style.display = 'block';
+        }
+
+        // Code verifizieren
+        function verifyCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            const correctCode = employeeCodes[currentEmployeeId];
+
+            if (!correctCode) {
+                document.getElementById('codeMessage').innerHTML = '<div class="message error">Mitarbeiter nicht gefunden!</div>';
+                return;
+            }
+
+            if (code === correctCode) {
+                // WICHTIG: Werte VOR closeCodeModal speichern!
+                const empId = currentEmployeeId;
+                const empName = currentEmployeeName;
+                closeCodeModal();
+                showOverview(empId, empName, false);
+            } else {
+                document.getElementById('codeMessage').innerHTML = '<div class="message error">Falscher Code!</div>';
+            }
+        }
+
+        function closeCodeModal() {
+            document.getElementById('codeModal').style.display = 'none';
+            document.getElementById('codeInput').value = '';
+            // Jetzt können wir die Mitarbeiter-Daten zurücksetzen
+            currentEmployeeId = 0;
+            currentEmployeeName = '';
+        }
+
+        // Master-Ansicht öffnen
+        function openMasterView() {
+            document.getElementById('masterPassword').value = '';
+            document.getElementById('masterMessage').innerHTML = '';
+            document.getElementById('masterModal').style.display = 'block';
+        }
+
+        function verifyMasterPassword() {
+            const password = document.getElementById('masterPassword').value;
+
+            if (password === MASTER_PASSWORD) {
+                closeMasterModal();
+                masterMode = true;
+                masterEmployeeList = Object.keys(employeeCodes).map(Number);
+                masterEmployeeIndex = 0;
+                const empId = masterEmployeeList[masterEmployeeIndex];
+                showOverview(empId, employeeNames[empId], true);
+            } else {
+                document.getElementById('masterMessage').innerHTML = '<div class="message error">Falsches Passwort!</div>';
+            }
+        }
+
+        function closeMasterModal() {
+            document.getElementById('masterModal').style.display = 'none';
+            document.getElementById('masterPassword').value = '';
+        }
+
+        // Übersicht anzeigen
+        function showOverview(employeeId, employeeName, isMaster) {
+            const data = getEmployeeData(employeeId);
+            
+            // DEBUG: Ausgabe zur Fehlersuche
+            console.log('=== showOverview DEBUG ===');
+            console.log('employeeId:', employeeId);
+            console.log('data:', data);
+            console.log('data.stamps:', data.stamps);
+            console.log('data.stamps.length:', data.stamps ? data.stamps.length : 'undefined');
+            
+            let html = `<h3>${employeeName}</h3>`;
+
+            // Export-Button nur in Master-Ansicht anzeigen
+            document.getElementById('exportButtonContainer').style.display = isMaster ? 'block' : 'none';
+
+            // Alle Stempelungen anzeigen (kein Filter mehr)
+            let filteredStamps = data.stamps;
+
+            if (filteredStamps.length === 0) {
+                html += '<p>Noch keine Stempelungen vorhanden.</p>';
+            } else {
+                html += `
+                    <table class="overview-table">
+                        <thead>
+                            <tr>
+                                <th>Datum</th>
+                                <th>Beginn</th>
+                                <th>Ende</th>
+                                <th>Arbeitszeit</th>
+                                <th>Bezahlte Zeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                let totalWorked = 0;
+                let totalPaid = 0;
+
+                filteredStamps.forEach((stamp, index) => {
+                    if (stamp.start) {
+                        const startDate = new Date(stamp.start);
+                        const endDate = stamp.end ? new Date(stamp.end) : null;
+                        
+                        const startStr = startDate.toLocaleString('de-DE');
+                        const endStr = endDate ? endDate.toLocaleString('de-DE') : 'Läuft noch...';
+                        
+                        if (endDate) {
+                            const duration = calculateDuration(stamp.start, stamp.end);
+                            totalWorked += duration.totalMinutes;
+                            totalPaid += duration.paidMinutes;
+                            
+                            // Nur Master kann Zeile bearbeiten
+                            const clickHandler = isMaster ? `onclick="editStamp(${index})" style="cursor: pointer;"` : '';
+                            let manualClass = '';
+                            if (stamp.manual) {
+                                manualClass = 'class="manual-entry"';  // Admin-Nachtrag (hellgelb)
+                            } else if (stamp.employee_manual) {
+                                manualClass = 'class="employee-manual-entry"';  // Mitarbeiter-Nachtrag (hellrot)
+                            }
+                            
+                            html += `
+                                <tr ${manualClass} ${clickHandler}>
+                                    <td>${startDate.toLocaleDateString('de-DE')}</td>
+                                    <td>${startDate.toLocaleTimeString('de-DE')}</td>
+                                    <td>${endDate.toLocaleTimeString('de-DE')}</td>
+                                    <td>${formatDuration(duration)}</td>
+                                    <td>${formatMinutes(duration.paidMinutes)}</td>
+                                </tr>
+                            `;
+                        } else {
+                            // Offene Stempelung - prüfe ob es ein Fehler ist (älter als 24h)
+                            const now = new Date();
+                            const hoursSinceStart = (now - startDate) / 3600000;
+                            const isError = hoursSinceStart > 24;
+                            const rowClass = isError ? 'style="background-color: #f8d7da; cursor: pointer;"' : 'style="cursor: pointer;"';
+                            const errorMessage = isError ? ' ⚠️ FEHLER: Kein Arbeitsende!' : ' (läuft noch)';
+                            
+                            // Nur Master kann Zeile bearbeiten
+                            const clickHandler = isMaster ? `onclick="editStamp(${index})"` : '';
+                            
+                            html += `
+                                <tr ${rowClass} ${clickHandler}>
+                                    <td>${startDate.toLocaleDateString('de-DE')}</td>
+                                    <td>${startDate.toLocaleTimeString('de-DE')}</td>
+                                    <td colspan="3">${errorMessage}</td>
+                                </tr>
+                            `;
+                        }
+                    }
+                });
+
+                html += `
+                        </tbody>
+                        <tfoot>
+                            <tr style="font-weight: bold; background-color: #e9ecef;">
+                                <td colspan="3">Total</td>
+                                <td>${formatMinutes(totalWorked)}</td>
+                                <td>${formatMinutes(totalPaid)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+            }
+
+            document.getElementById('overviewContent').innerHTML = html;
+            document.getElementById('overviewTitle').textContent = isMaster ? 'Master-Übersicht' : 'Arbeitszeit-Übersicht';
+            document.getElementById('navigationButtons').style.display = isMaster ? 'flex' : 'none';
+            document.getElementById('overviewModal').style.display = 'block';
+        }
+
+        function closeOverviewModal() {
+            document.getElementById('overviewModal').style.display = 'none';
+            masterMode = false;
+        }
+
+        // Excel Export Funktion - ALLE Mitarbeiter in einer Datei
+        function exportToExcel() {
+            // CSV Inhalt erstellen (Excel kann CSV öffnen)
+            let csv = '\uFEFF'; // UTF-8 BOM für korrekte Umlaute
+            csv += 'Mitarbeiter;Datum;Beginn;Ende;Arbeitszeit (Min);Bezahlte Zeit (Min);Status;Manuell\n';
+
+            let hasData = false;
+            const now = new Date();
+
+            // Durchlaufe alle Mitarbeiter
+            masterEmployeeList.forEach(empId => {
+                const empName = employeeNames[empId];
+                const data = getEmployeeData(empId);
+                
+                if (data.stamps && data.stamps.length > 0) {
+                    data.stamps.forEach(stamp => {
+                        if (stamp.start) {
+                            hasData = true;
+                            const startDate = new Date(stamp.start);
+                            
+                            csv += empName + ';';
+                            csv += startDate.toLocaleDateString('de-DE') + ';';
+                            csv += startDate.toLocaleTimeString('de-DE') + ';';
+                            
+                            if (stamp.end) {
+                                // Vollständige Stempelung
+                                const endDate = new Date(stamp.end);
+                                const duration = calculateDuration(stamp.start, stamp.end);
+                                csv += endDate.toLocaleTimeString('de-DE') + ';';
+                                csv += duration.totalMinutes + ';';
+                                csv += duration.paidMinutes + ';';
+                                csv += 'Abgeschlossen;';
+                                if (stamp.manual) {
+                                    csv += 'JA (Admin)';
+                                } else if (stamp.employee_manual) {
+                                    csv += 'JA (Mitarbeiter)';
+                                } else {
+                                    csv += 'NEIN';
+                                }
+                                csv += '\n';
+                            } else {
+                                // Offene Stempelung - prüfe ob Fehler
+                                const hoursSinceStart = (now - startDate) / 3600000;
+                                const isError = hoursSinceStart > 24;
+                                csv += 'FEHLT;';
+                                csv += '0;';
+                                csv += '0;';
+                                csv += (isError ? 'FEHLER - Kein Ende!' : 'Läuft noch') + ';';
+                                if (stamp.manual) {
+                                    csv += 'JA (Admin)';
+                                } else if (stamp.employee_manual) {
+                                    csv += 'JA (Mitarbeiter)';
+                                } else {
+                                    csv += 'NEIN';
+                                }
+                                csv += '\n';
+                            }
+                        }
+                    });
+                }
+            });
+
+            if (!hasData) {
+                alert('Keine Daten zum Exportieren vorhanden.');
+                return;
+            }
+
+            // Download erstellen
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            const fileName = `Arbeitszeit_Alle_Mitarbeiter_${now.toLocaleDateString('de-DE').replace(/\./g, '-')}.csv`;
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('✓ Excel-Datei wurde heruntergeladen:\n' + fileName + '\n\nAlle Mitarbeiter in einer Datei!\n(inkl. laufende und fehlende Stempelungen)');
+        }
+
+        // Navigation für Master-Ansicht
+        function previousEmployee() {
+            if (masterEmployeeIndex > 0) {
+                masterEmployeeIndex--;
+                const empId = masterEmployeeList[masterEmployeeIndex];
+                showOverview(empId, employeeNames[empId], true);
+            }
+        }
+
+        function nextEmployee() {
+            if (masterEmployeeIndex < masterEmployeeList.length - 1) {
+                masterEmployeeIndex++;
+                const empId = masterEmployeeList[masterEmployeeIndex];
+                showOverview(empId, employeeNames[empId], true);
+            }
+        }
+
+        // Manuelle Zeiterfassung für Mitarbeiter (hellrot)
+        function openEmployeeManualEntry() {
+            document.getElementById('employeeManualEntryName').textContent = currentEmployeeName;
+            
+            // Setze heutiges Datum als Standard
+            const today = new Date();
+            document.getElementById('empManualStartDate').value = today.toISOString().split('T')[0];
+            document.getElementById('empManualEndDate').value = today.toISOString().split('T')[0];
+            document.getElementById('empManualStartTime').value = '';
+            document.getElementById('empManualEndTime').value = '';
+            document.getElementById('employeeManualEntryMessage').innerHTML = '';
+            
+            // Schließe Mitarbeiter-Modal
+            document.getElementById('employeeModal').style.display = 'none';
+            document.getElementById('employeeManualEntryModal').style.display = 'block';
+        }
+
+        function closeEmployeeManualEntryModal() {
+            document.getElementById('employeeManualEntryModal').style.display = 'none';
+        }
+
+        function saveEmployeeManualEntry() {
+            const startDate = document.getElementById('empManualStartDate').value;
+            const startTime = document.getElementById('empManualStartTime').value;
+            const endDate = document.getElementById('empManualEndDate').value;
+            const endTime = document.getElementById('empManualEndTime').value;
+
+            // Validierung
+            if (!startDate) {
+                document.getElementById('employeeManualEntryMessage').innerHTML = '<div class="message error">Bitte Beginn-Datum eingeben!</div>';
+                return;
+            }
+            if (!startTime) {
+                document.getElementById('employeeManualEntryMessage').innerHTML = '<div class="message error">Bitte Beginn-Uhrzeit eingeben!</div>';
+                return;
+            }
+            if (!endDate) {
+                document.getElementById('employeeManualEntryMessage').innerHTML = '<div class="message error">Bitte Ende-Datum eingeben!</div>';
+                return;
+            }
+            if (!endTime) {
+                document.getElementById('employeeManualEntryMessage').innerHTML = '<div class="message error">Bitte Ende-Uhrzeit eingeben!</div>';
+                return;
+            }
+
+            // Erstelle ISO Timestamps
+            const startISO = new Date(startDate + 'T' + startTime).toISOString();
+            const endISO = new Date(endDate + 'T' + endTime).toISOString();
+
+            // Prüfe ob Ende nach Beginn liegt
+            if (new Date(endISO) <= new Date(startISO)) {
+                document.getElementById('employeeManualEntryMessage').innerHTML = '<div class="message error">Ende muss nach Beginn liegen!</div>';
+                return;
+            }
+
+            // Speichere Eintrag mit employee_manual Flag
+            const timeData = getEmployeeData(currentEmployeeId);
+            timeData.stamps.push({
+                start: startISO,
+                end: endISO,
+                employee_manual: true  // Mitarbeiter-Nachtrag (hellrot)
+            });
+            saveEmployeeData(currentEmployeeId, timeData);
+
+            alert('✓ Zeiterfassung nachgetragen!\n\nBeginn: ' + startDate + ' ' + startTime + '\nEnde: ' + endDate + ' ' + endTime + '\n\n⚠️ Dieser Eintrag ist rot markiert.');
+            closeEmployeeManualEntryModal();
+        }
+
+        // Manuelle Zeiterfassung (Nachtrag)
+        let editingStampIndex = -1; // -1 = neuer Eintrag, >= 0 = bearbeiten
+
+        function openManualEntryModal() {
+            editingStampIndex = -1; // Neuer Eintrag
+            const empId = masterEmployeeList[masterEmployeeIndex];
+            const empName = employeeNames[empId];
+            document.getElementById('manualEntryEmployee').textContent = empName;
+            
+            // Setze heutiges Datum als Standard
+            const today = new Date();
+            document.getElementById('manualStartDate').value = today.toISOString().split('T')[0];
+            document.getElementById('manualEndDate').value = today.toISOString().split('T')[0];
+            document.getElementById('manualStartTime').value = '';
+            document.getElementById('manualEndTime').value = '';
+            document.getElementById('manualEntryMessage').innerHTML = '';
+            
+            document.getElementById('manualEntryModal').style.display = 'block';
+        }
+
+        function editStamp(index) {
+            editingStampIndex = index;
+            const empId = masterEmployeeList[masterEmployeeIndex];
+            const empName = employeeNames[empId];
+            const data = getEmployeeData(empId);
+            const stamp = data.stamps[index];
+            
+            document.getElementById('manualEntryEmployee').textContent = empName + ' (Bearbeiten)';
+            
+            // Fülle Felder mit vorhandenen Daten
+            if (stamp.start) {
+                const startDate = new Date(stamp.start);
+                document.getElementById('manualStartDate').value = startDate.toISOString().split('T')[0];
+                document.getElementById('manualStartTime').value = startDate.toTimeString().substring(0, 5);
+            } else {
+                const today = new Date();
+                document.getElementById('manualStartDate').value = today.toISOString().split('T')[0];
+                document.getElementById('manualStartTime').value = '';
+            }
+            
+            if (stamp.end) {
+                const endDate = new Date(stamp.end);
+                document.getElementById('manualEndDate').value = endDate.toISOString().split('T')[0];
+                document.getElementById('manualEndTime').value = endDate.toTimeString().substring(0, 5);
+            } else {
+                const today = new Date();
+                document.getElementById('manualEndDate').value = today.toISOString().split('T')[0];
+                document.getElementById('manualEndTime').value = '';
+            }
+            
+            document.getElementById('manualEntryMessage').innerHTML = '';
+            document.getElementById('manualEntryModal').style.display = 'block';
+        }
+
+        function closeManualEntryModal() {
+            document.getElementById('manualEntryModal').style.display = 'none';
+        }
+
+        function saveManualEntry() {
+            const startDate = document.getElementById('manualStartDate').value;
+            const startTime = document.getElementById('manualStartTime').value;
+            const endDate = document.getElementById('manualEndDate').value;
+            const endTime = document.getElementById('manualEndTime').value;
+
+            // Validierung
+            if (!startDate) {
+                document.getElementById('manualEntryMessage').innerHTML = '<div class="message error">Bitte Beginn-Datum eingeben!</div>';
+                return;
+            }
+            if (!startTime) {
+                document.getElementById('manualEntryMessage').innerHTML = '<div class="message error">Bitte Beginn-Uhrzeit eingeben!</div>';
+                return;
+            }
+            if (!endDate) {
+                document.getElementById('manualEntryMessage').innerHTML = '<div class="message error">Bitte Ende-Datum eingeben!</div>';
+                return;
+            }
+            if (!endTime) {
+                document.getElementById('manualEntryMessage').innerHTML = '<div class="message error">Bitte Ende-Uhrzeit eingeben!</div>';
+                return;
+            }
+
+            // Erstelle ISO Timestamps
+            const startISO = new Date(startDate + 'T' + startTime).toISOString();
+            const endISO = new Date(endDate + 'T' + endTime).toISOString();
+
+            // Prüfe ob Ende nach Beginn liegt
+            if (new Date(endISO) <= new Date(startISO)) {
+                document.getElementById('manualEntryMessage').innerHTML = '<div class="message error">Ende muss nach Beginn liegen!</div>';
+                return;
+            }
+
+            // Speichere Eintrag
+            const empId = masterEmployeeList[masterEmployeeIndex];
+            const timeData = getEmployeeData(empId);
+            
+            if (editingStampIndex >= 0) {
+                // Bearbeiten: Ersetze vorhandenen Eintrag und markiere als manuell
+                timeData.stamps[editingStampIndex] = {
+                    start: startISO,
+                    end: endISO,
+                    manual: true
+                };
+                alert('✓ Zeiterfassung aktualisiert!\n\nBeginn: ' + startDate + ' ' + startTime + '\nEnde: ' + endDate + ' ' + endTime);
+            } else {
+                // Neu: Füge hinzu und markiere als manuell
+                timeData.stamps.push({
+                    start: startISO,
+                    end: endISO,
+                    manual: true
+                });
+                alert('✓ Zeiterfassung nachgetragen!\n\nBeginn: ' + startDate + ' ' + startTime + '\nEnde: ' + endDate + ' ' + endTime);
+            }
+            
+            saveEmployeeData(empId, timeData);
+            closeManualEntryModal();
+            
+            // Übersicht aktualisieren
+            showOverview(empId, employeeNames[empId], true);
+        }
+
+        // Zeitberechnung mit Nachtzuschlag (22:00 - 05:00 = +10%)
+        function calculateDuration(startISO, endISO) {
+            const start = new Date(startISO);
+            const end = new Date(endISO);
+            
+            let totalMinutes = (end - start) / 60000;
+            let nightMinutes = 0;
+
+            // Berechne Nachtzuschlag Minute für Minute
+            let current = new Date(start);
+            while (current < end) {
+                const hour = current.getHours();
+                if (hour >= 22 || hour < 5) {
+                    nightMinutes++;
+                }
+                current.setMinutes(current.getMinutes() + 1);
+            }
+
+            // 10% Zuschlag für Nachtminuten
+            const bonusMinutes = nightMinutes * 0.1;
+            const paidMinutes = totalMinutes + bonusMinutes;
+
+            return {
+                totalMinutes: Math.round(totalMinutes),
+                nightMinutes: nightMinutes,
+                paidMinutes: Math.round(paidMinutes)
+            };
+        }
+
+        function formatDuration(duration) {
+            const hours = Math.floor(duration.totalMinutes / 60);
+            const minutes = duration.totalMinutes % 60;
+            return `${hours}h ${minutes}min`;
+        }
+
+        function formatMinutes(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours}h ${mins}min`;
+        }
+
+        // LocalStorage Funktionen
+        function getEmployeeData(employeeId) {
+            const key = `employee_${employeeId}`;
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : { stamps: [] };
+        }
+
+        function saveEmployeeData(employeeId, data) {
+            const key = `employee_${employeeId}`;
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Modals bei Klick außerhalb schließen
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
